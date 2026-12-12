@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eieruhr</title>
+<meta name="claude:search" content="Eine physikalische Eieruhr: Man stellt Eigewicht, Starttemperatur des Eis, Höhe über dem Meer und den gewünschten Garzustand des Eigelbs ein, und die Kochzeit wird nach der Wärmeleitungsformel berechnet. Ein großer Countdown mit gezeichnetem Ei im Querschnitt, Ton und Vibration am Ende. Auch bekannt als Eier-Timer oder Frühstücksei-Rechner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#14110b);--ink:light-dark(#1d1a14,#f6efe2);--mut:light-dark(#6d6556,#b3a993);--yolk:#f5a400;--yolkd:light-dark(#c97f00,#ffc23d);--field:light-dark(#ffe9a8,#3a2c0c);--card:light-dark(#fff,#1f1a11);--line:light-dark(#eadfca,#3a3224);--shell:light-dark(#fff,#f3ece0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Rubik,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yolkd);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--field);padding:20px 16px 28px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0 0 4px;font-weight:800}
+.sub{margin:0 0 18px;color:var(--mut);max-width:60ch}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.dial{position:relative;width:min(100%,380px);margin:0 auto;aspect-ratio:1}
+.dial svg{width:100%;height:100%;display:block}
+.read{text-align:center}
+.big{font-size:clamp(56px,14vw,96px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.state{font-size:18px;font-weight:600;margin:6px 0 2px}
+.facts{color:var(--mut);font-size:14px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.b{min-height:48px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:transparent;font-weight:600;font-size:17px}
+.b.go{background:var(--ink);color:var(--bg)}
+.done .big{color:var(--yolkd);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <h1>Dein ideales Ei</h1>
+  <p class="sub">Stell ein, wie dein Eigelb sein soll und was für ein Ei im Topf landet – die Kochzeit rechnet die Physik aus.</p>
+  <div class="hero">
+   <div class="dial">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+     <defs>
+      <radialGradient id="yg" cx="50%" cy="50%" r="50%">
+       <stop offset="0" stop-color="#ff8a00"/>
+       <stop id="ys1" offset=".3" stop-color="#ff9a0a"/>
+       <stop id="ys2" offset=".32" stop-color="#ffc93a"/>
+       <stop offset="1" stop-color="#ffd967"/>
+      </radialGradient>
+     </defs>
+     <circle cx="100" cy="100" r="92" fill="none" stroke="var(--line)" stroke-width="8"/>
+     <circle id="ring" cx="100" cy="100" r="92" fill="none" stroke="var(--yolkd)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="578" stroke-dashoffset="0"/>
+     <path d="M100 30c-30 0-52 38-52 72 0 30 23 52 52 52s52-22 52-52c0-34-22-72-52-72z" fill="var(--shell)" stroke="#d9cbb0" stroke-width="2"/>
+     <circle id="yolk" cx="100" cy="110" r="27" fill="url(#yg)"/>
+     <ellipse cx="91" cy="100" rx="7" ry="4" fill="#fff" opacity=".45"/>
+    </svg>
+   </div>
+   <div class="read" id="read">
+    <div class="big" id="time">0:00</div>
+    <div class="state" id="state"></div>
+    <div class="facts" id="facts"></div>
+    <div class="btns">
+     <button class="b go" id="start">Start</button>
+     <button class="b" id="reset">Zurück</button>
+    </div>
+    <p class="facts" style="margin-top:10px">Vorwarnung 30 Sekunden vor Schluss. Vor dem Start die Medienlautstärke aufdrehen – die App spielt mit voller Lautstärke dieser Einstellung.</p>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+main{padding:24px 16px 40px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.c{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.c h2{font-size:20px;margin:0 0 2px;font-weight:700}
+.val{font-family:Rubik,sans-serif;font-weight:700;font-size:22px;color:var(--yolkd)}
+.hint{color:var(--mut);font-size:14px;margin:2px 0 10px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+input[type=range]{width:100%;height:44px;accent-color:var(--yolk)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:15px}
+.loc{display:flex;gap:8px;margin-top:12px}
+.loc input{flex:1;min-height:44px;font:16px Inter,sans-serif;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<main>
+ <div class="wrap">
+  <div class="grid">
+   <section class="c" style="grid-column:1/-1">
+    <div class="row"><h2>Eigelb</h2><span class="val" id="yv"></span></div>
+    <p class="hint" id="yd"></p>
+    <input type="range" id="yt" min="60" max="80" step="0.5" aria-label="Zieltemperatur Eigelb">
+    <div class="chips" id="ych"></div>
+   </section>
+   <section class="c">
+    <div class="row"><h2>Eigröße</h2><span class="val" id="mv"></span></div>
+    <p class="hint">Gewicht mit Schale. Steht auf der Packung als S, M, L oder XL.</p>
+    <input type="range" id="m" min="40" max="85" step="1" aria-label="Eigewicht in Gramm">
+    <div class="chips" id="mch"></div>
+   </section>
+   <section class="c">
+    <div class="row"><h2>Starttemperatur</h2><span class="val" id="tv"></span></div>
+    <p class="hint">Wie warm das Ei ist, wenn es ins Wasser kommt.</p>
+    <input type="range" id="t0" min="2" max="25" step="1" aria-label="Temperatur des Eis in Grad">
+    <div class="chips" id="tch"></div>
+   </section>
+   <section class="c">
+    <div class="row"><h2>Höhe über dem Meer</h2><span class="val" id="hv"></span></div>
+    <p class="hint" id="hd"></p>
+    <input type="range" id="h" min="0" max="3000" step="10" aria-label="Höhe in Metern">
+    <div class="chips" id="hch"></div>
+    <form class="loc" id="locf" hidden>
+     <input id="loc" type="text" placeholder="Ort oder PLZ, z. B. Bühl" aria-label="Ort oder Postleitzahl" autocomplete="address-level2">
+     <button class="chip" id="locb" type="submit">Höhe finden</button>
+    </form>
+    <p class="hint" id="locm" aria-live="polite"></p>
+   </section>
+   <section class="c">
+    <div class="row"><h2>Eier im Topf</h2><span class="val" id="nv"></span></div>
+    <p class="hint">Viele kalte Eier kühlen das Wasser ab – dafür gibt es einen kleinen Zuschlag.</p>
+    <div class="chips" id="nch"></div>
+   </section>
+   <section class="c" style="grid-column:1/-1">
+    <div class="row"><h2>Wie kommen die Eier in den Topf?</h2></div>
+    <p class="hint" id="cd"></p>
+    <div class="chips" id="cch"></div>
+    <div id="hub" hidden>
+     <div class="row" style="margin-top:14px"><strong>Bis das Wasser kocht</strong><span class="val" id="huv"></span></div>
+     <p class="hint">So lange braucht dein Herd mit diesem Topf ungefähr vom Anschalten bis zum Sprudeln. Die Eier garen in dieser Zeit schon mit.</p>
+     <input type="range" id="hu" min="3" max="15" step="0.5" aria-label="Minuten bis das Wasser kocht">
+    </div>
+   </section>
+  </div>
+ </div>
+</main>
+
+<style>
+.how{border-top:1px solid var(--line);padding:24px 16px 48px}
+.how h2{font-size:24px;margin:0 0 10px}
+.bars{display:grid;gap:8px;margin:12px 0 18px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--yolk)}
+.bar i.neg{background:var(--mut)}
+.bar b{text-align:end;font-variant-numeric:tabular-nums}
+.how p{max-width:70ch;color:var(--mut);font-size:15px}
+.save{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 18px}
+</style>
+<section class="how">
+ <div class="wrap">
+  <h2>Was deine Zeit ausmacht</h2>
+  <div class="save">
+   <button class="b go" id="sv">Als mein Ei speichern</button>
+   <button class="b" id="ld">Mein Ei laden</button>
+   <span class="facts" id="svm"></span>
+  </div>
+  <div class="bars" id="bars"></div>
+  <p>Gerechnet wird mit der Formel von Charles Williams für die Wärmeleitung in einer Kugel: Die Zeit wächst mit dem Eigewicht hoch ⅔ und mit dem Logarithmus aus Start-, Wasser- und Eigelbtemperatur. In der Höhe kocht Wasser früher – auf 1000 m schon bei etwa 96,7 °C –, darum braucht das Ei dort länger. Beim kalten Aufsetzen wird die Wärmeleitung im Ei Schritt für Schritt simuliert, während das Wasser langsam heiß wird; die Uhr zählt dann ab dem Sprudeln. Danach die Eier kurz kalt abschrecken.</p>
+ </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={yt:66,m:58,t0:7,h:150,n:1,cold:0,hu:8};
+const KEYS=['yt','m','t0','h','n','cold','hu'];
+const clean=o=>{const r={};if(o)for(const k of KEYS)if(isFinite(+o[k])&&o[k]!==null&&o[k]!=='')r[k]=+o[k];return r};
+try{const s=JSON.parse(localStorage.getItem('eieruhr-mein'))||JSON.parse(localStorage.getItem('eieruhr-last'));if(s)Object.assign(S,clean(s))}catch(e){}
+let touched=false,dbRef=null;
+
+const stages=[[60,'Sehr flüssig','Eiweiß gerade gestockt, Eigelb ganz flüssig – zum Dippen.'],[63,'Flüssig','Klassisches weiches Frühstücksei, Eigelb läuft.'],[65.5,'Cremig','Eigelb dickflüssig wie Honig.'],[68,'Wachsweich','Eigelb sämig und knetbar, glänzt noch in der Mitte.'],[71,'Fast fest','Eigelb fest, innen noch saftig und orange.'],[75,'Hart','Durch und durch fest – für Salat und Picknick.'],[79,'Sehr hart','Trocken-krümelig, z. B. für Eiersalat.']];
+const yChips=[[62,'Flüssig'],[65.5,'Cremig'],[68,'Wachsweich'],[72,'Fast fest'],[77,'Hart']];
+const mChips=[[48,'S'],[58,'M'],[68,'L'],[78,'XL']];
+const tChips=[[5,'Kühlschrank kalt'],[8,'Kühlschranktür'],[20,'Raumtemperatur']];
+const hChips=[[150,'Rheinebene'],[500,'Mittelgebirge'],[1000,'1000 m'],[2000,'Alm 2000 m']];
+const nChips=[[1,'1–2'],[4,'3–6'],[8,'7 oder mehr']];
+
+const boil=h=>100-h*0.00335;
+const K=0.6;
+function mins(p){const tw=boil(p.h);const ty=Math.min(p.yt,tw-2);
+ const r=0.76*(p.t0-tw)/(ty-tw);let t=K*Math.pow(p.m,2/3)*Math.log(Math.max(r,1.01));
+ t+=p.n>=8?0.75:p.n>=4?0.33:0;return t}
+// Wärmeleitung in der Kugel (dimensionslos), Rand = Wassertemperatur; liefert Minuten bis Kern = Ziel
+const memo=new Map(),BI=3;
+function sim(p,heat){const key=[p.yt,p.m,p.t0,p.h,heat].join();if(memo.has(key))return memo.get(key);
+ const tw=boil(p.h),ty=Math.min(p.yt,tw-2),tau=Math.PI**2*K*Math.pow(p.m,2/3),N=20,dr=1/N,ds=0.00025,w0=Math.max(p.t0,14);
+ let T=new Array(N+1).fill(p.t0),s=0,res=0;
+ while(s<3){const tm=s*tau,wt=heat>0&&tm<heat?w0+(tw-w0)*tm/heat:tw;const heating=heat>0&&tm<heat,U=T.slice();if(!heating)T[N]=wt;else T[N+1]=T[N-1]+2*dr*BI*(wt-T[N]);
+  U[0]=T[0]+ds*6*(T[1]-T[0])/dr**2;
+  for(let i=1;i<(heating?N+1:N);i++){const r=i*dr;U[i]=T[i]+ds*((T[i+1]-2*T[i]+T[i-1])/dr**2+(T[i+1]-T[i-1])/(r*dr))}
+  T=U.slice(0,N+1);s+=ds;if(T[0]>=ty){res=s*tau;break}}
+ if(!res)res=3*tau;memo.set(key,res);return res}
+function cook(p){if(!p.cold)return mins(p);
+ const f=mins({...p,n:1})/sim(p,0);return Math.max(0,sim(p,p.hu)*f-p.hu)}
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const de=(x,d=1)=>x.toFixed(d).replace('.',',');
+
+function chips(el,list,key,unit){$(el).innerHTML=list.map(([v,l])=>`<button class="chip" data-k="${key}" data-v="${v}">${l}${unit?` · ${v}${unit}`:''}</button>`).join('')}
+chips('ych',yChips,'yt','');chips('mch',mChips,'m',' g');chips('tch',tChips,'t0',' °C');chips('hch',hChips,'h',' m');chips('nch',nChips,'n','');chips('cch',[[0,'Ins kochende Wasser'],[1,'Mit kaltem Wasser aufsetzen']],'cold','');
+
+let total=0,left=0,end=0,tick=null,running=false,lock=null,beep=null;
+
+function stage(){let s=stages[0];for(const x of stages)if(S.yt>=x[0])s=x;return s}
+function render(){
+ for(const k of['yt','m','t0','h','hu'])$(k).value=S[k];
+ $('hub').hidden=!S.cold;$('huv').textContent=de(S.hu)+' min';
+ const ct=cook(S);
+ $('cd').textContent=S.cold?(ct<0.5?'Achtung: Bei dieser Aufheizzeit ist dein Ei schon fertig, wenn das Wasser sprudelt – dann sofort herausnehmen.':'Eier mit kaltem Wasser bedeckt aufsetzen. Starte die Uhr, sobald das Wasser sprudelt.'):'Wasser sprudelnd kochen lassen, Eier mit einem Löffel hineinlegen und sofort die Uhr starten.';
+ const st=stage();
+ $('yv').textContent=de(S.yt)+' °C';$('yd').textContent=st[1]+': '+st[2];
+ $('mv').textContent=S.m+' g';$('tv').textContent=S.t0+' °C';$('hv').textContent=S.h+' m';
+ $('nv').textContent=S.n>=8?'7+':S.n>=4?'3–6':'1–2';
+ $('hd').textContent='Wasser kocht hier bei etwa '+de(boil(S.h))+' °C.';
+ document.querySelectorAll('.chip').forEach(c=>{const k=c.dataset.k,v=+c.dataset.v;
+  c.setAttribute('aria-pressed',k==='n'?String((S.n>=8?8:S.n>=4?4:1)===v):String(Math.abs(S[k]-v)<0.01))});
+ const f=Math.min(1,Math.max(0,(S.yt-60)/17));
+ $('ys1').setAttribute('offset',(1-f)*0.95);$('ys2').setAttribute('offset',(1-f)*0.95+0.03);
+ $('yolk').setAttribute('r',27-f*2);
+ total=ct*60;
+ if(!running&&!end){left=total;}
+ draw();bars();
+ $('state').textContent=st[1];
+ $('facts').textContent=(S.cold?'ab Sprudeln · ':'')+S.m+' g · '+S.t0+' °C · '+S.h+' m · kocht bei '+de(boil(S.h))+' °C';
+ try{localStorage.setItem('eieruhr-last',JSON.stringify(S))}catch(e){}
+}
+function draw(){$('time').textContent=fmt(left);
+ $('ring').setAttribute('stroke-dashoffset',total?578*(1-left/total):0)}
+function bars(){
+ const base={yt:S.yt,m:58,t0:7,h:0,n:1};const b=mins(base);
+ const rows=[['Grundzeit (M, kalt, Meereshöhe)',b,0]];
+ let p={...base,m:S.m};rows.push(['Eigröße '+S.m+' g',mins(p)-b,1]);
+ let q={...p,t0:S.t0};rows.push(['Start '+S.t0+' °C',mins(q)-mins(p),1]);
+ let r={...q,h:S.h};rows.push(['Höhe '+S.h+' m',mins(r)-mins(q),1]);
+ if(S.cold)rows.push(['Kalt aufgesetzt, ab Sprudeln',cook(S)-mins(r),1]);else rows.push(['Eier im Topf',mins(S)-mins(r),1]);
+ const mx=Math.max(...rows.map(x=>Math.abs(x[1])),0.01);
+ $('bars').innerHTML=rows.map(([l,v,d])=>`<div class="bar"><span>${l}</span><i class="${v<0?'neg':''}" style="width:${Math.max(2,Math.abs(v)/mx*100)}%"></i><b>${d?(v>=0?'+':'−'):''}${fmt(Math.abs(v)*60)}</b></div>`).join('')+`<div class="bar"><span><strong>Kochzeit</strong></span><i style="width:100%;opacity:.25"></i><b><strong>${fmt(cook(S)*60)}</strong></b></div>`;
+}
+
+for(const k of['yt','m','t0','h','hu'])$(k).addEventListener('input',e=>{touched=true;S[k]=+e.target.value;if(!running){end=0;}render()});
+document.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;touched=true;S[c.dataset.k]=+c.dataset.v;if(!running)end=0;render()});
+
+let ac=null;
+function ring(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return}
+ const out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);
+ const parts=[[1,1],[2.76,.5],[5.4,.25],[8.9,.12]];
+ const strike=(t,f,v)=>{for(const[m,a]of parts){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*m;o.connect(g);g.connect(out);
+  const dec=.09/Math.sqrt(m);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a*v,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+dec);o.start(t);o.stop(t+dec+.01)}};
+ const burst=()=>{const t0=ac.currentTime+.02;for(let k=0;k<55;k++){const t=t0+k*(1/22)+(Math.random()-.5)*.006;strike(t,k%2?2380:2420,.35+.25*Math.random())}};
+ let i=0;burst();beep=setInterval(()=>{if(++i>8){stopBeep();return}burst()},3600);
+ try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){}}
+function stopBeep(){clearInterval(beep);beep=null}
+// Hintergrund-Ton: eine Audiodatei aus Stille (Restzeit) + Klingeln, die wie Musik weiterläuft
+const SR=11025;let cyc=null,au=null,auUrl=null;
+function cycle(){if(cyc)return cyc;const n=Math.round(3.6*SR),a=new Float32Array(n);
+ for(let k=0;k<55;k++){const st=Math.round((k/22+(Math.random()-.5)*.006)*SR),f=k%2?1880:1920,v=.35+.25*Math.random();
+  for(const[m,amp]of[[1,1],[2.76,.45]]){const dec=.09/Math.sqrt(m),len=Math.round(dec*SR),w=2*Math.PI*f*m/SR;
+   for(let j=0;j<len&&st+j<n;j++)a[st+j]+=amp*v*Math.sin(w*j)*Math.exp(-4.6*j/len)}}
+ let mx=0;for(const x of a)mx=Math.max(mx,Math.abs(x));for(let i=0;i<n;i++)a[i]=a[i]/mx*.95;return cyc=a}
+let dg=null;
+function ding(){if(dg)return dg;const n=Math.round(1.8*SR),a=new Float32Array(n);
+ for(const st of[0,.55]){const o=Math.round(st*SR);for(const[m,amp]of[[1,1],[2.76,.3]]){const len=Math.round(.9/m*SR),w=2*Math.PI*1320*m/SR;
+  for(let j=0;j<len&&o+j<n;j++)a[o+j]+=amp*.8*Math.sin(w*j)*Math.exp(-4.6*j/len)}}
+ let mx=0;for(const x of a)mx=Math.max(mx,Math.abs(x));for(let i=0;i<n;i++)a[i]=a[i]/mx*.95;return dg=a}
+function dingNow(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const g=ding(),buf=ac.createBuffer(1,g.length,SR);buf.copyToChannel(g,0);
+ const src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);src.start()}catch(e){}}
+let warned=false;
+function wavUrl(sil){const c=cycle(),ns=Math.max(0,Math.round(sil*SR)),nr=600*SR,n=ns+nr,b=new Uint8Array(44+n),d=new DataView(b.buffer);
+ const str=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
+ str(0,'RIFF');d.setUint32(4,36+n,true);str(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);
+ d.setUint32(24,SR,true);d.setUint32(28,SR,true);d.setUint16(32,1,true);d.setUint16(34,8,true);str(36,'data');d.setUint32(40,n,true);
+ b.fill(128,44,44+ns);if(sil>31){const g=ding(),o=44+Math.round((sil-30)*SR);for(let i=0;i<g.length;i++)b[o+i]=128+Math.round(g[i]*127)}for(let i=0;i<nr;i++)b[44+ns+i]=128+Math.round(c[i%c.length]*127);
+ return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function startAudio(sec){stopAudio();try{auUrl=wavUrl(sec);au=new Audio(auUrl);au.preload='auto';
+ const p=au.play();if(p&&p.catch)p.catch(()=>{stopAudio()});
+ if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'Eieruhr läuft',artist:stage()[1]+' · '+fmt(sec)})}}catch(e){au=null}}
+function stopAudio(){try{if(au)au.pause()}catch(e){}au=null;if(auUrl){URL.revokeObjectURL(auUrl);auUrl=null}}
+async function wake(on){try{if(on&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');else if(lock){lock.release();lock=null}}catch(e){}}
+
+function loop(){left=(end-Date.now())/1000;
+ if(!warned&&left<=30&&left>0&&total>31){warned=true;if(!au||au.paused)dingNow();try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}$('state').textContent='Noch 30 Sekunden!'}
+ if(left<=0){left=0;running=false;clearInterval(tick);draw();$('read').classList.add('done');$('state').textContent='Fertig – abschrecken!';$('start').textContent='Stopp';if(!au||au.paused)ring();else try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){};wake(false);document.title='🥚 Fertig!';return}
+ draw();document.title=fmt(left)+' · Eieruhr'}
+
+$('start').addEventListener('click',()=>{
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ if(beep||$('read').classList.contains('done')){stopBeep();stopAudio();$('read').classList.remove('done');end=0;running=false;$('start').textContent='Start';document.title='Eieruhr';render();return}
+ if(running){running=false;clearInterval(tick);end=0;total=total;$('start').textContent='Weiter';wake(false);stopAudio();pausedLeft=left;return}
+ const from=(typeof pausedLeft==='number'&&pausedLeft>0)?pausedLeft:total;pausedLeft=null;
+ warned=from<=30;startAudio(from);end=Date.now()+from*1000;running=true;$('start').textContent='Pause';tick=setInterval(loop,250);loop();wake(true)});
+let pausedLeft=null;
+$('reset').addEventListener('click',()=>{running=false;clearInterval(tick);stopBeep();stopAudio();end=0;pausedLeft=null;$('read').classList.remove('done');$('start').textContent='Start';document.title='Eieruhr';wake(false);render()});
+document.addEventListener('visibilitychange',()=>{if(running&&document.visibilityState==='visible')wake(true)});
+
+$('sv').addEventListener('click',async()=>{const d=clean(S),txt=stage()[1]+', '+fmt(cook(S)*60);let ok=false;
+ try{localStorage.setItem('eieruhr-mein',JSON.stringify(d));ok=!!localStorage.getItem('eieruhr-mein')}catch(e){}
+ if(dbRef){try{await dbRef.set(d);ok=true}catch(e){}}
+ $('svm').textContent=ok?'Gespeichert: '+txt+(dbRef?' – auch in deinem Claude-Konto.':''):'Speichern hat nicht geklappt. Melde dich bei Claude an, dann geht es über dein Konto.'});
+$('ld').addEventListener('click',async()=>{let d=null;
+ if(dbRef){try{const sn=await dbRef.get();if(sn.exists)d=sn.data()}catch(e){}}
+ if(!d){try{d=JSON.parse(localStorage.getItem('eieruhr-mein'))}catch(e){}}
+ d=clean(d);if(Object.keys(d).length){Object.assign(S,d);if(!running)end=0;render();$('svm').textContent='Dein Ei ist eingestellt: '+stage()[1]+', '+fmt(cook(S)*60)+'.'}
+ else $('svm').textContent=dbRef?'Noch kein Ei gespeichert.':'Nichts gefunden – dieser Browser speichert nichts. Mit Claude-Anmeldung klappt es über dein Konto.'});
+
+render();
+
+if(window.claude&&window.claude.use)Promise.all([window.claude.use('db'),window.claude.use('user')]).then(async([db,user])=>{
+ if(!db||!user)return;let id=null;try{id=await user.id()}catch(e){}if(!id)return;
+ dbRef=db.doc('data/users/'+id+'/mein');
+ try{const sn=await dbRef.get();if(sn.exists&&!touched&&!running&&!end){const d=clean(sn.data());if(Object.keys(d).length){Object.assign(S,d);render();$('svm').textContent='Dein Ei ist eingestellt: '+stage()[1]+'.'}}}catch(e){}
+});
+
+const ask=window.claude&&window.claude.use?window.claude.use('sample'):Promise.resolve(null);
+ask.then(sample=>{if(!sample)return;$('locf').hidden=false;
+ try{const l=localStorage.getItem('eieruhr-ort');if(l)$('loc').value=l}catch(e){}
+ let busy=false;
+ $('locf').addEventListener('submit',async e=>{e.preventDefault();const q=$('loc').value.trim();if(!q||busy)return;busy=true;
+  $('locm').textContent='Suche Höhe für „'+q+'“ …';
+  try{const r=await sample.json('Gib die Höhe über dem Meeresspiegel in Metern für den Ortskern dieses Ortes bzw. dieser Postleitzahl an (im Zweifel in Deutschland): "'+q.slice(0,80)+'". Antworte nur mit JSON: {"ort": "Ortsname, Land", "hoehe_m": Zahl, "gefunden": true} oder {"gefunden": false} wenn der Ort unbekannt ist.',{modelTier:'quick'});
+   if(r&&r.gefunden&&isFinite(+r.hoehe_m)){S.h=Math.max(0,Math.min(3000,Math.round(+r.hoehe_m/10)*10));if(!running)end=0;render();
+    $('locm').textContent=String(r.ort||q)+': etwa '+Math.round(+r.hoehe_m)+' m – Schätzwert, auf ±50 m ändert sich die Kochzeit kaum.';
+    try{localStorage.setItem('eieruhr-ort',q)}catch(e){}}
+   else $('locm').textContent='Ort nicht gefunden – probier die Postleitzahl oder den Schieber.'}
+  catch(err){$('locm').textContent=err&&err.code==='not_granted'?'Ohne Zustimmung geht die Suche nicht – stell die Höhe mit dem Schieber ein.':'Suche klappt gerade nicht – stell die Höhe mit dem Schieber ein.'}
+  busy=false})});
+}
+</script>
+</body>
+</html>
